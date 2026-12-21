@@ -173,11 +173,7 @@ void
 vmprint(pagetable_t pagetable)
 {
   printf("page table %p\n", (void*)pagetable);
-<<<<<<< HEAD
-  vmprint_recursive(pagetable, 1);
-=======
   vmprint_recursive(pagetable, 2, 0);
->>>>>>> dbfde30 (Fix vmprint output)
 }
 
 #endif
