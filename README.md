@@ -37,6 +37,7 @@ and correctly free allocated blocks when files are deleted or truncated.
 
 
 
+
 ## Build and run
 
 From the assigned lab branch, run these commands in your Linux terminal:
@@ -70,6 +71,9 @@ To run the lab grader, exit QEMU and run this in your Linux terminal:
 ```bash
 make grade
 ```
-
+For testing block size -> type in xv6 terminal (fs branch)
+```bash
+bigfile
+```
 
 
