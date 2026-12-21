@@ -156,7 +156,7 @@ vmprint_recursive(pagetable_t pagetable, int level)
         printf(".. ");
 
       printf("%d: pte %p pa %p\n",
-             i, (uint64)pte, (uint64)PTE2PA(pte));
+            i, (void*)pte, (void*)PTE2PA(pte));
 
       if((pte & (PTE_R | PTE_W | PTE_X)) == 0)
         vmprint_recursive((pagetable_t)PTE2PA(pte), level + 1);
@@ -167,7 +167,7 @@ vmprint_recursive(pagetable_t pagetable, int level)
 void
 vmprint(pagetable_t pagetable)
 {
-  printf("page table %p\n", (uint64)pagetable);
+  printf("page table %p\n", (void*)pagetable);
   vmprint_recursive(pagetable, 1);
 }
 
