@@ -141,6 +141,8 @@ walkaddr(pagetable_t pagetable, uint64 va)
 }
 
 
+
+
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
 
 static void
@@ -151,9 +153,10 @@ vmprint_recursive(pagetable_t pagetable, int level)
 
     if(pte & PTE_V){
       for(int j = 0; j < level; j++)
-        printf("..");
+        printf(".. ");
 
-      printf("%d: pte %p pa %p\n", i, (uint64)pte, (uint64)PTE2PA(pte));
+      printf("%d: pte %p pa %p\n",
+             i, (uint64)pte, (uint64)PTE2PA(pte));
 
       if((pte & (PTE_R | PTE_W | PTE_X)) == 0)
         vmprint_recursive((pagetable_t)PTE2PA(pte), level + 1);
@@ -169,6 +172,7 @@ vmprint(pagetable_t pagetable)
 }
 
 #endif
+
 
 
 // add a mapping to the kernel page table.
