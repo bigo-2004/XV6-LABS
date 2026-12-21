@@ -407,6 +407,7 @@ bmap(struct inode *ip, uint bn)
 {
   uint addr, *a;
   struct buf *bp;
+  uint root,outer,inner,leaf;
 
   if(bn < NDIRECT){
     if((addr = ip->addrs[bn]) == 0){
@@ -439,6 +440,53 @@ bmap(struct inode *ip, uint bn)
     brelse(bp);
     return addr;
   }
+  //handle DOUBLE INDIRC blocks
+  bn -= NINDIRECT;
+  if(bn<NDINDIRECT){
+    inner = bn % NINDIRECT;
+    outer = bn / NINDIRECT;
+
+    //allocate root block
+    if((root = ip->addrs[NDIRECT+1])== 0){
+      root = balloc(ip->dev);
+      if(root == 0) return 0;
+      ip->addrs[NDIRECT+1] = root;
+    }
+    //we find or allocate leaf block
+    bp = bread(ip->dev,root);
+    a = (uint*)bp->data;
+    leaf = a[outer];
+    if(leaf==0){
+      leaf = balloc(ip->dev);
+      if(leaf){
+        a[outer] = leaf;
+        log_write(bp);
+      }
+    } brelse(bp);
+
+    if(leaf==0) return 0;
+
+    //same fine or allocate data block
+    bp = bread(ip->dev,leaf);
+    a = (uint*)bp->data;
+    addr = a[inner];
+    if(addr==0)
+    {
+      addr = balloc(ip->dev);
+      if(addr){
+        a[inner] = addr;
+        log_write(bp);
+      }
+    }brelse(bp);
+
+    return addr;
+  
+
+
+
+  }
+
+
 
   panic("bmap: out of range");
 }
