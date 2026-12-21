@@ -146,20 +146,25 @@ walkaddr(pagetable_t pagetable, uint64 va)
 #if defined(LAB_PGTBL) || defined(SOL_MMAP) || defined(SOL_COW)
 
 static void
-vmprint_recursive(pagetable_t pagetable, int level)
+vmprint_recursive(pagetable_t pagetable, int level, uint64 va_prefix)
 {
   for(int i = 0; i < 512; i++){
     pte_t pte = pagetable[i];
 
     if(pte & PTE_V){
-      for(int j = 0; j < level; j++)
-        printf(".. ");
+      uint64 va = va_prefix | ((uint64)i << (12 + 9 * level));
 
-      printf("%d: pte %p pa %p\n",
-            i, (void*)pte, (void*)PTE2PA(pte));
+      printf(" ");
+      for(int j = 0; j < 3 - level; j++){
+        printf("..");
+        if(j < 2 - level)
+          printf(" ");
+      }
 
-      if((pte & (PTE_R | PTE_W | PTE_X)) == 0)
-        vmprint_recursive((pagetable_t)PTE2PA(pte), level + 1);
+      printf("%p\n", (void*)va);
+
+      if(level > 0 && (pte & (PTE_R | PTE_W | PTE_X)) == 0)
+        vmprint_recursive((pagetable_t)PTE2PA(pte), level - 1, va);
     }
   }
 }
@@ -168,7 +173,11 @@ void
 vmprint(pagetable_t pagetable)
 {
   printf("page table %p\n", (void*)pagetable);
+<<<<<<< HEAD
   vmprint_recursive(pagetable, 1);
+=======
+  vmprint_recursive(pagetable, 2, 0);
+>>>>>>> dbfde30 (Fix vmprint output)
 }
 
 #endif
