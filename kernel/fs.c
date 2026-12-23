@@ -497,9 +497,10 @@ void
 itrunc(struct inode *ip)
 {
   int i, j;
-  struct buf *bp;
-  uint *a;
+  struct buf *bp , *indirect_bp;
+  uint *a , *indirect;
 
+  // free direct blocks 
   for(i = 0; i < NDIRECT; i++){
     if(ip->addrs[i]){
       bfree(ip->dev, ip->addrs[i]);
@@ -507,6 +508,7 @@ itrunc(struct inode *ip)
     }
   }
 
+  // free single indirect blocks
   if(ip->addrs[NDIRECT]){
     bp = bread(ip->dev, ip->addrs[NDIRECT]);
     a = (uint*)bp->data;
@@ -514,9 +516,36 @@ itrunc(struct inode *ip)
       if(a[j])
         bfree(ip->dev, a[j]);
     }
+
     brelse(bp);
     bfree(ip->dev, ip->addrs[NDIRECT]);
     ip->addrs[NDIRECT] = 0;
+  }
+
+  //free double indirect blocks
+  if(ip->addrs[NDIRECT+1])
+  {
+    bp=bread(ip->dev,ip->addrs[NDIRECT+1]);
+    a=(uint*)bp->data;
+
+    for(i=0;i<NINDIRECT;i++){
+      if(a[i]==0)
+      continue;
+
+      indirect_bp=bread(ip->dev,a[i]);
+      indirect=(uint*)indirect_bp->data;
+
+      for(j=0;j<NINDIRECT;j++){
+        if(indirect[j])
+        bfree(ip->dev,indirect[j]);
+    
+      }
+      brelse(indirect_bp);
+      bfree(ip->dev,a[i]);
+    }
+    brelse(bp);
+    bfree(ip->dev,ip->addrs[NDIRECT+1]);
+    ip->addrs[NDIRECT+1]=0;
   }
 
   ip->size = 0;
