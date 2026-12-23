@@ -535,7 +535,7 @@ itrunc(struct inode *ip)
       indirect_bp=bread(ip->dev,a[i]);
       indirect=(uint*)indirect_bp->data;
 
-      for(j=0;j<NINDIRECT;j++){
+      for(j=0;j<NDIRECT;j++){
         if(indirect[j])
         bfree(ip->dev,indirect[j]);
     
